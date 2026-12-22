@@ -11,3 +11,5 @@ Route::post('/booking', [BookingController::class, 'store'])
 
 Route::get('/booking/sukses/{booking:booking_code}', [BookingController::class, 'success'])
     ->name('booking.success');
+
+require __DIR__.'/admin.php';
