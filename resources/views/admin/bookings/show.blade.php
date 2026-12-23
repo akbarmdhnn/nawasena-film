@@ -140,7 +140,7 @@
                     @csrf
                     <div>
                         <label for="rs_date" class="mb-1 block text-xs font-semibold text-slate-500">Tanggal baru</label>
-                        <input type="date" id="rs_date" name="event_date" required value="{{ old('event_date', $booking->event_date->toDateString()) }}" min="{{ now(config('booking.timezone'))->toDateString() }}" class="{{ $input }}">
+                        <input type="date" id="rs_date" name="event_date" required value="{{ old('event_date', $booking->event_date->toDateString()) }}" min="{{ now(config('booking.timezone', config('app.timezone', 'Asia/Jakarta')))->toDateString() }}" class="{{ $input }}">
                     </div>
                     <div>
                         <label for="rs_time" class="mb-1 block text-xs font-semibold text-slate-500">Jam mulai</label>
@@ -171,9 +171,9 @@
 @push('scripts')
 <script>
 (function () {
-    var slotsUrl = @json(route('admin.bookings.slots', $booking));
-    var currentDate = @json($booking->event_date->toDateString());
-    var currentStart = @json(old('start_time', substr($booking->start_time, 0, 5)));
+    var slotsUrl = {{ \Illuminate\Support\Js::from(route('admin.bookings.slots', $booking)) }};
+    var currentDate = {{ \Illuminate\Support\Js::from($booking->event_date->toDateString()) }};
+    var currentStart = {{ \Illuminate\Support\Js::from(old('start_time', substr($booking->start_time, 0, 5))) }};
     var dateEl = document.getElementById('rs_date');
     var timeEl = document.getElementById('rs_time');
     var token = 0;
