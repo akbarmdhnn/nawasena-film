@@ -88,7 +88,12 @@
                         <li class="flex items-center justify-between gap-3 py-2">
                             <span><b>{{ $blk->is_full_day ? 'Sehari penuh' : substr($blk->start_time, 0, 5).'–'.substr($blk->end_time, 0, 5) }}</b>
                                 <span class="text-xs text-slate-500">{{ $blk->reason ? '· '.$blk->reason : '' }}</span></span>
-                            <form method="POST" action="{{ route('admin.schedule.blocks.destroy', $blk) }}" onsubmit="return confirm('Hapus blokir ini?')">
+                            <form method="POST" action="{{ route('admin.schedule.blocks.destroy', $blk) }}"
+                                  data-confirm
+                                  data-confirm-title="Hapus blokir jadwal?"
+                                  data-confirm-message="Blokir ini akan dihapus dan slot kembali terbuka."
+                                  data-confirm-label="Ya, hapus"
+                                  data-confirm-variant="danger">
                                 @csrf @method('DELETE')
                                 <button class="text-xs font-semibold text-red-600 hover:underline">Hapus</button>
                             </form>
@@ -107,7 +112,12 @@
             <h2 class="font-bold text-slate-900">Tambah blokir</h2>
             <p class="mt-1 text-xs text-slate-500">Blokir langsung mengurangi slot yang tampil di situs. Booking yang sudah ada tidak dibatalkan otomatis.</p>
 
-            <form method="POST" action="{{ route('admin.schedule.blocks.store') }}" class="mt-4 space-y-3">
+            <form method="POST" action="{{ route('admin.schedule.blocks.store') }}" class="mt-4 space-y-3"
+                  data-confirm
+                  data-confirm-title="Simpan blokir jadwal?"
+                  data-confirm-message="Slot pada tanggal atau rentang jam yang dipilih akan disembunyikan dari booking publik."
+                  data-confirm-label="Ya, simpan blokir"
+                  data-confirm-variant="primary">
                 @csrf
                 <div>
                     <label for="block_date" class="mb-1 block text-xs font-semibold text-slate-500">Tanggal</label>
@@ -156,7 +166,12 @@
                                 {{ $blk->is_full_day ? 'Sehari penuh' : substr($blk->start_time, 0, 5).'–'.substr($blk->end_time, 0, 5) }}{{ $blk->reason ? ' · '.$blk->reason : '' }}
                             </p>
                         </div>
-                        <form method="POST" action="{{ route('admin.schedule.blocks.destroy', $blk) }}" onsubmit="return confirm('Hapus blokir ini?')">
+                        <form method="POST" action="{{ route('admin.schedule.blocks.destroy', $blk) }}"
+                              data-confirm
+                              data-confirm-title="Hapus blokir jadwal?"
+                              data-confirm-message="Blokir pada {{ $blk->block_date->translatedFormat('d M Y') }} akan dihapus."
+                              data-confirm-label="Ya, hapus"
+                              data-confirm-variant="danger">
                             @csrf @method('DELETE')
                             <button class="text-xs font-semibold text-red-600 hover:underline">Hapus</button>
                         </form>

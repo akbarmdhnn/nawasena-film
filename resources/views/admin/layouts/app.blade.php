@@ -62,7 +62,12 @@
         <div class="border-t border-slate-800 p-4">
             <p class="truncate text-sm font-semibold text-white">{{ auth()->user()->name }}</p>
             <p class="truncate text-xs text-slate-400">{{ auth()->user()->email }}</p>
-            <form method="POST" action="{{ route('admin.logout') }}" class="mt-3">
+            <form method="POST" action="{{ route('admin.logout') }}" class="mt-3"
+                  data-confirm
+                  data-confirm-title="Keluar dari Panel Admin?"
+                  data-confirm-message="Sesi admin Anda akan diakhiri."
+                  data-confirm-label="Ya, keluar"
+                  data-confirm-variant="danger">
                 @csrf
                 <button class="w-full rounded-lg bg-slate-800 px-3 py-2 text-sm font-semibold text-white hover:bg-red-600">Keluar</button>
             </form>
@@ -103,6 +108,25 @@
     </div>
 </div>
 
+{{-- Modal Konfirmasi Global (menggantikan window.confirm bawaan browser) --}}
+<div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div id="confirmBackdrop" class="fixed inset-0 bg-slate-900/50 backdrop-blur-[2px]"></div>
+    <div class="relative z-10 w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl">
+        <h2 id="confirmTitle" class="text-lg font-extrabold text-slate-900">Konfirmasi tindakan</h2>
+        <p id="confirmMessage" class="mt-2 text-sm leading-relaxed text-slate-600">Apakah Anda yakin ingin melanjutkan?</p>
+        <div class="mt-6 flex justify-end gap-2.5">
+            <button type="button" id="confirmCancel"
+                    class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+                Batal
+            </button>
+            <button type="button" id="confirmOk"
+                    class="rounded-lg bg-slate-900 px-4 py-2 text-sm font-bold text-white hover:bg-slate-800">
+                Lanjutkan
+            </button>
+        </div>
+    </div>
+</div>
+
 <script>
     (function () {
         var sb = document.getElementById('sidebar'), ov = document.getElementById('overlay');
@@ -112,6 +136,70 @@
         }
         document.getElementById('sidebarToggle').addEventListener('click', function () { toggle(sb.classList.contains('-translate-x-full')); });
         ov.addEventListener('click', function () { toggle(false); });
+
+        // Global Confirm Modal
+        var modal = document.getElementById('confirmModal');
+        var backdrop = document.getElementById('confirmBackdrop');
+        var titleEl = document.getElementById('confirmTitle');
+        var msgEl = document.getElementById('confirmMessage');
+        var cancelBtn = document.getElementById('confirmCancel');
+        var okBtn = document.getElementById('confirmOk');
+        var pendingForm = null;
+
+        var VARIANTS = {
+            danger:  'bg-red-600 hover:bg-red-700 text-white',
+            success: 'bg-emerald-600 hover:bg-emerald-700 text-white',
+            primary: 'bg-slate-900 hover:bg-brand-600 text-white',
+        };
+
+        function openModal(form) {
+            pendingForm = form;
+            titleEl.textContent = form.dataset.confirmTitle || 'Konfirmasi tindakan';
+            msgEl.textContent = form.dataset.confirmMessage || 'Apakah Anda yakin ingin melanjutkan?';
+            okBtn.textContent = form.dataset.confirmLabel || 'Lanjutkan';
+
+            var variant = form.dataset.confirmVariant || 'primary';
+            okBtn.className = 'rounded-lg px-4 py-2 text-sm font-bold ' + (VARIANTS[variant] || VARIANTS.primary);
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            okBtn.focus();
+        }
+
+        function closeModal() {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            pendingForm = null;
+        }
+
+        document.addEventListener('submit', function (e) {
+            var form = e.target.closest('form[data-confirm]');
+            if (!form) return;
+            if (form.dataset.confirmed === '1') {
+                delete form.dataset.confirmed;
+                return;
+            }
+            e.preventDefault();
+            openModal(form);
+        }, true);
+
+        okBtn.addEventListener('click', function () {
+            if (!pendingForm) return;
+            var form = pendingForm;
+            closeModal();
+            form.dataset.confirmed = '1';
+            if (typeof form.requestSubmit === 'function') {
+                form.requestSubmit();
+            } else {
+                form.submit();
+            }
+        });
+
+        cancelBtn.addEventListener('click', closeModal);
+        backdrop.addEventListener('click', closeModal);
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeModal();
+        });
     })();
 </script>
 @stack('scripts')

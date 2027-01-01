@@ -44,7 +44,12 @@
                         <td class="px-4 py-3">{{ $p->duration_hours }} jam</td>
                         <td class="px-4 py-3">{{ $p->bookings_count }}</td>
                         <td class="px-4 py-3">
-                            <form method="POST" action="{{ route('admin.paket.toggle', $p) }}">
+                            <form method="POST" action="{{ route('admin.paket.toggle', $p) }}"
+                                  data-confirm
+                                  data-confirm-title="{{ $p->is_active ? 'Nonaktifkan paket?' : 'Aktifkan paket?' }}"
+                                  data-confirm-message="{{ $p->is_active ? 'Paket '.$p->name.' akan disembunyikan dari katalog situs.' : 'Paket '.$p->name.' akan ditampilkan di katalog situs.' }}"
+                                  data-confirm-label="{{ $p->is_active ? 'Ya, nonaktifkan' : 'Ya, aktifkan' }}"
+                                  data-confirm-variant="primary">
                                 @csrf @method('PATCH')
                                 <button title="Klik untuk mengubah">
                                     @include('admin.partials.badge', ['color' => $p->is_active ? 'green' : 'gray', 'label' => $p->is_active ? 'Aktif' : 'Nonaktif'])
@@ -53,7 +58,12 @@
                         </td>
                         <td class="whitespace-nowrap px-4 py-3 text-right">
                             <a href="{{ route('admin.paket.edit', $p) }}" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">Edit</a>
-                            <form method="POST" action="{{ route('admin.paket.destroy', $p) }}" class="inline" onsubmit="return confirm('Hapus paket {{ e($p->name) }}?')">
+                            <form method="POST" action="{{ route('admin.paket.destroy', $p) }}" class="inline"
+                                  data-confirm
+                                  data-confirm-title="Hapus paket?"
+                                  data-confirm-message="Paket {{ $p->name }} akan dihapus permanen."
+                                  data-confirm-label="Ya, hapus"
+                                  data-confirm-variant="danger">
                                 @csrf @method('DELETE')
                                 <button @disabled($p->bookings_count > 0) title="{{ $p->bookings_count > 0 ? 'Sudah punya booking, nonaktifkan saja' : 'Hapus' }}"
                                         class="rounded-lg bg-red-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-40">Hapus</button>

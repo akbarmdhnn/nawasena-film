@@ -8,6 +8,7 @@ use App\Services\AvailabilityService;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Validation\Rule;
 
 class StoreBookingRequest extends FormRequest
@@ -36,6 +37,7 @@ class StoreBookingRequest extends FormRequest
     public function rules(): array
     {
         $today = CarbonImmutable::now(config('booking.timezone'))->toDateString();
+        $turnstileRequired = filled(config('services.turnstile.secret_key'));
 
         return [
             'package_id'     => ['required', Rule::exists('packages', 'id')->where('is_active', true)],
@@ -50,6 +52,7 @@ class StoreBookingRequest extends FormRequest
             'payment_amount' => ['nullable', 'numeric', 'min:0'],
             'bank_name'      => ['nullable', 'string', 'max:50'],
             'account_name'   => ['nullable', 'string', 'max:100'],
+            'cf-turnstile-response' => $turnstileRequired ? ['required', 'string'] : ['nullable', 'string'],
         ];
     }
 
@@ -67,6 +70,7 @@ class StoreBookingRequest extends FormRequest
             'payment_proof.required'  => 'Bukti pembayaran wajib diunggah.',
             'payment_proof.mimes'     => 'Bukti pembayaran harus berformat JPG, PNG, WEBP, atau PDF.',
             'payment_proof.max'       => 'Ukuran bukti pembayaran maksimal 4 MB.',
+            'cf-turnstile-response.required' => 'Harap selesaikan verifikasi keamanan terlebih dahulu.',
         ];
     }
 
@@ -84,6 +88,29 @@ class StoreBookingRequest extends FormRequest
         return [function (Validator $validator) {
             if ($validator->errors()->isNotEmpty()) {
                 return;
+            }
+
+            $secret = config('services.turnstile.secret_key');
+            if (filled($secret)) {
+                $token = (string) $this->input('cf-turnstile-response');
+
+                try {
+                    $verify = Http::asForm()
+                        ->timeout(10)
+                        ->post('https://challenges.cloudflare.com/turnstile/v0/siteverify', [
+                            'secret'   => $secret,
+                            'response' => $token,
+                            'remoteip' => $this->ip(),
+                        ]);
+
+                    if (! $verify->successful() || ! $verify->json('success')) {
+                        $validator->errors()->add('cf-turnstile-response', 'Verifikasi keamanan gagal, silakan coba lagi.');
+                        return;
+                    }
+                } catch (\Throwable) {
+                    $validator->errors()->add('cf-turnstile-response', 'Gagal memverifikasi keamanan, silakan coba lagi.');
+                    return;
+                }
             }
 
             $package = Package::find($this->input('package_id'));

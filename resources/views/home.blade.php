@@ -362,6 +362,15 @@
                             <div class="flex justify-between gap-4"><dt class="text-slate-500">DP ({{ $dp }}%)</dt><dd id="sumDp" class="text-right font-semibold text-slate-900">—</dd></div>
                         </dl>
 
+                        @if (config('services.turnstile.site_key'))
+                            <div class="mt-4">
+                                <div class="cf-turnstile" data-sitekey="{{ config('services.turnstile.site_key') }}"></div>
+                                @error('cf-turnstile-response')
+                                    <p class="mt-1.5 text-sm text-red-600">{{ $message }}</p>
+                                @enderror
+                            </div>
+                        @endif
+
                         <div id="clientErrors" class="mt-4 hidden rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800" role="alert"></div>
 
                         <button type="submit" id="submitBtn"
@@ -411,6 +420,9 @@
 @endsection
 
 @push('scripts')
+@if (config('services.turnstile.site_key'))
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+@endif
 <script>
     window.BOOKING_CFG = {!! json_encode([
         'api'               => route('api.availability'),

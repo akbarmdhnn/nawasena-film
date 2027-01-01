@@ -72,9 +72,18 @@
                                 @if ($pay->verified_at) · Diverifikasi {{ $pay->verified_at->translatedFormat('d M Y H:i') }} @endif
                             </p>
                             <div class="flex flex-wrap gap-2">
-                                @foreach (['verified' => ['Verifikasi', 'bg-emerald-600 hover:bg-emerald-700 text-white'], 'rejected' => ['Tolak bukti', 'bg-red-600 hover:bg-red-700 text-white'], 'pending' => ['Set menunggu', 'bg-slate-200 hover:bg-slate-300 text-slate-800']] as $st => [$lbl, $cls])
+                                @foreach ([
+                                    'verified' => ['Verifikasi', 'bg-emerald-600 hover:bg-emerald-700 text-white', 'Verifikasi bukti bayar?', 'Bukti transfer ini akan ditandai terverifikasi.', 'Ya, verifikasi', 'success'],
+                                    'rejected' => ['Tolak bukti', 'bg-red-600 hover:bg-red-700 text-white', 'Tolak bukti bayar?', 'Bukti transfer ini akan ditandai ditolak.', 'Ya, tolak bukti', 'danger'],
+                                    'pending'  => ['Set menunggu', 'bg-slate-200 hover:bg-slate-300 text-slate-800', 'Kembalikan ke menunggu?', 'Status bukti bayar akan diubah menjadi menunggu verifikasi.', 'Ya, ubah status', 'primary'],
+                                ] as $st => [$lbl, $cls, $cTitle, $cMsg, $cLbl, $cVar])
                                     @if ($pay->status !== $st)
-                                        <form method="POST" action="{{ route('admin.payments.update', $pay) }}">
+                                        <form method="POST" action="{{ route('admin.payments.update', $pay) }}"
+                                              data-confirm
+                                              data-confirm-title="{{ $cTitle }}"
+                                              data-confirm-message="{{ $cMsg }}"
+                                              data-confirm-label="{{ $cLbl }}"
+                                              data-confirm-variant="{{ $cVar }}">
                                             @csrf @method('PATCH')
                                             <input type="hidden" name="status" value="{{ $st }}">
                                             <button class="rounded-lg px-3 py-1.5 text-xs font-semibold {{ $cls }}">{{ $lbl }}</button>
@@ -103,7 +112,11 @@
                 <h3 class="font-bold text-slate-900">Konfirmasi booking</h3>
                 <p class="mt-1 text-xs text-slate-500">Slot divalidasi ulang saat menyetujui. Bukti bayar berstatus menunggu otomatis ditandai terverifikasi.</p>
                 <form method="POST" action="{{ route('admin.bookings.approve', $booking) }}" class="mt-3 space-y-2"
-                      onsubmit="return confirm('Setujui booking ini dan kunci slotnya?')">
+                      data-confirm
+                      data-confirm-title="Setujui booking ini?"
+                      data-confirm-message="Slot akan dikunci dan bukti bayar berstatus menunggu otomatis ditandai terverifikasi."
+                      data-confirm-label="Ya, setujui"
+                      data-confirm-variant="success">
                     @csrf
                     <textarea name="admin_note" rows="2" maxlength="500" class="{{ $input }}" placeholder="Catatan untuk customer (opsional)"></textarea>
                     <button class="w-full rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-700">✓ Setujui & kunci slot</button>
@@ -112,7 +125,11 @@
                 <details class="mt-4 rounded-lg border border-red-200 bg-red-50/50 p-3">
                     <summary class="cursor-pointer text-sm font-semibold text-red-700">Tolak booking</summary>
                     <form method="POST" action="{{ route('admin.bookings.reject', $booking) }}" class="mt-3 space-y-2"
-                          onsubmit="return confirm('Tolak booking ini? Slot akan dibebaskan.')">
+                          data-confirm
+                          data-confirm-title="Tolak booking ini?"
+                          data-confirm-message="Booking akan ditolak dan slot jadwalnya akan dibebaskan."
+                          data-confirm-label="Ya, tolak booking"
+                          data-confirm-variant="danger">
                         @csrf
                         <textarea name="admin_note" rows="2" required maxlength="500" class="{{ $input }}" placeholder="Alasan penolakan (wajib, dikirim ke customer)"></textarea>
                         <button class="w-full rounded-lg bg-red-600 px-4 py-2 text-sm font-bold text-white hover:bg-red-700">Tolak & bebaskan slot</button>
@@ -124,7 +141,12 @@
         @if ($isApproved)
             <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                 <h3 class="font-bold text-slate-900">Setelah acara</h3>
-                <form method="POST" action="{{ route('admin.bookings.complete', $booking) }}" class="mt-3" onsubmit="return confirm('Tandai booking ini selesai?')">
+                <form method="POST" action="{{ route('admin.bookings.complete', $booking) }}" class="mt-3"
+                      data-confirm
+                      data-confirm-title="Tandai booking selesai?"
+                      data-confirm-message="Status booking akan diubah menjadi selesai."
+                      data-confirm-label="Ya, tandai selesai"
+                      data-confirm-variant="primary">
                     @csrf
                     <button class="w-full rounded-lg bg-sky-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-sky-700">Tandai selesai</button>
                 </form>
@@ -136,7 +158,11 @@
                 <h3 class="font-bold text-slate-900">Ubah jadwal</h3>
                 <p class="mt-1 text-xs text-slate-500">Durasi tetap {{ $booking->duration_hours }} jam. Hanya slot kosong yang muncul.</p>
                 <form method="POST" action="{{ route('admin.bookings.reschedule', $booking) }}" class="mt-3 space-y-3"
-                      onsubmit="return confirm('Ubah jadwal booking ini?')">
+                      data-confirm
+                      data-confirm-title="Ubah jadwal booking?"
+                      data-confirm-message="Tanggal dan jam mulai booking ini akan diperbarui ke slot baru."
+                      data-confirm-label="Ya, simpan jadwal"
+                      data-confirm-variant="primary">
                     @csrf
                     <div>
                         <label for="rs_date" class="mb-1 block text-xs font-semibold text-slate-500">Tanggal baru</label>
@@ -155,7 +181,11 @@
                 <details>
                     <summary class="cursor-pointer text-sm font-semibold text-red-700">Batalkan booking</summary>
                     <form method="POST" action="{{ route('admin.bookings.cancel', $booking) }}" class="mt-3 space-y-2"
-                          onsubmit="return confirm('Batalkan booking ini? Slot akan dibebaskan.')">
+                          data-confirm
+                          data-confirm-title="Batalkan booking ini?"
+                          data-confirm-message="Booking akan dibatalkan dan slot jadwalnya akan dibebaskan."
+                          data-confirm-label="Ya, batalkan"
+                          data-confirm-variant="danger">
                         @csrf
                         <textarea name="admin_note" rows="2" maxlength="500" class="{{ $input }}" placeholder="Alasan pembatalan (opsional, ikut dikirim di WhatsApp)"></textarea>
                         <button class="w-full rounded-lg bg-red-600 px-4 py-2 text-sm font-bold text-white hover:bg-red-700">Batalkan & bebaskan slot</button>

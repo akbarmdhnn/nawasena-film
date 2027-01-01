@@ -27,7 +27,12 @@
                     <p class="truncate text-xs text-slate-500">{{ $item->package?->name ?? 'Tanpa paket' }} · urutan {{ $item->sort_order }}</p>
                     <div class="mt-3 flex gap-2">
                         <a href="{{ route('admin.portofolio.edit', $item) }}" class="flex-1 rounded-lg border border-slate-300 px-3 py-1.5 text-center text-xs font-semibold text-slate-700 hover:bg-slate-50">Edit</a>
-                        <form method="POST" action="{{ route('admin.portofolio.destroy', $item) }}" class="flex-1" onsubmit="return confirm('Hapus item ini?')">
+                        <form method="POST" action="{{ route('admin.portofolio.destroy', $item) }}" class="flex-1"
+                              data-confirm
+                              data-confirm-title="Hapus item portofolio?"
+                              data-confirm-message="Item {{ $item->title }} akan dihapus permanen."
+                              data-confirm-label="Ya, hapus"
+                              data-confirm-variant="danger">
                             @csrf @method('DELETE')
                             <button class="w-full rounded-lg bg-red-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-700">Hapus</button>
                         </form>
